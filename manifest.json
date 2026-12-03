@@ -1,0 +1,26 @@
+{
+  "name": "Mystical Manga Tarot — Grimoire",
+  "short_name": "Manga Tarot",
+  "description": "Aplikasi Tarot Mystical Manga berbahasa Indonesia dengan 78 kartu ilustrasi penuh, 10 tebaran interaktif, pustaka grimoire, dan jurnal bacaan offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090717",
+  "theme_color": "#130d2e",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

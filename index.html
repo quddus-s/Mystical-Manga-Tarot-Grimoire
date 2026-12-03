@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mystical Manga Tarot — Grimoire</title>
+  <meta name="description" content="Aplikasi Mystical Manga Tarot berbahasa Indonesia: 78 kartu ilustrasi penuh, 10 tebaran interaktif, pustaka grimoire, jurnal bacaan, dan mode offline." />
+  <meta name="theme-color" content="#130d2e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070514;
+      --bg-mid: #120c2b;
+      --bg-panel: rgba(20, 14, 46, 0.76);
+      --bg-panel-solid: #161032;
+      --bg-card-glass: rgba(30, 21, 68, 0.62);
+      --gold: #f5d07a;
+      --gold-bright: #fff0b8;
+      --violet: #c084fc;
+      --violet-deep: #7c3aed;
+      --sakura: #f472b6;
+      --cyan: #67e8f9;
+      --text-main: #f4f1ff;
+      --text-muted: #b6aed4;
+      --text-dim: #847aa8;
+      --border-glow: rgba(245, 208, 122, 0.28);
+      --border-violet: rgba(192, 132, 252, 0.32);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-magic: 0 12px 40px rgba(8, 4, 26, 0.72), 0 0 24px rgba(168, 85, 247, 0.14);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(ellipse at 20% 0%, #241352 0%, #110a2a 45%, #070514 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: 'Lexend', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Animated starfield + magic particles */
+    #magicCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Ambient aurora blobs */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .aurora::before, .aurora::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.22;
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+    .aurora::before {
+      width: 460px; height: 460px;
+      top: -140px; right: -100px;
+      background: radial-gradient(circle, var(--sakura), var(--violet-deep) 65%, transparent);
+    }
+    .aurora::after {
+      width: 480px; height: 480px;
+      bottom: -160px; left: -120px;
+      background: radial-gradient(circle, var(--cyan), #4f46e5 65%, transparent);
+      animation-delay: -9s;
+    }
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, 25px) scale(1.12); }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 16px calc(92px + env(safe-area-inset-bottom));
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-magic);
+      position: relative;
+      overflow: hidden;
+    }
+    .topbar::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, rgba(245,208,122,0.08), transparent 40%, rgba(244,114,182,0.08));
+      pointer-events: none;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-crest {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #2b1863, #170e38);
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 0 18px rgba(245, 208, 122, 0.35), inset 0 0 12px rgba(192, 132, 252, 0.35);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .brand-crest svg { width: 26px; height: 26px; animation: spinSlow 24s linear infinite; }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: 'Cinzel Decorative', 'Cinzel', serif;
+      font-size: clamp(1rem, 2.8vw, 1.35rem);
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, var(--gold-bright), var(--gold), #f9a8d4, var(--cyan));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.25;
+    }
+    .brand-text span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Desktop Navigation */
+    .desktop-nav {
+      display: none;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(16px);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border-violet);
+    }
+    .desktop-nav button {
+      flex: 1;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Lexend', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+    }
+    .desktop-nav button.active {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.52), rgba(244, 114, 182, 0.28));
+      color: var(--gold-bright);
+      border: 1px solid rgba(245, 208, 122, 0.42);
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.28);
+    }
+    @media (min-width: 768px) {
+      .desktop-nav { display: flex; }
+      .bottom-nav { display: none !important; }
+      .app-shell { padding-bottom: 40px; }
+    }
+
+    /* Bottom Navigation (Mobile) */
+    .bottom-nav {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      z-index: 50;
+      display: flex;
+      background: rgba(16, 11, 38, 0.9);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 6px;
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.72), 0 0 20px rgba(192, 132, 252, 0.18);
+    }
+    .bottom-nav button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      padding: 8px 6px;
+      border-radius: 14px;
+      font-family: 'Lexend', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .bottom-nav button svg { width: 20px; height: 20px; }
+    .bottom-nav button.active {
+      color: var(--gold-bright);
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.45), rgba(244, 114, 182, 0.22));
+      box-shadow: inset 0 0 0 1px rgba(245, 208, 122, 0.35);
+    }
+
+    /* Magic Glass Panel */
+    .panel {
+      background: var(--bg-panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-violet);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-magic);
+      position: relative;
+    }
+    .panel-gold {
+      border-color: var(--border-glow);
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      margin: 0;
+      font-family: 'Cinzel', serif;
+      font-size: 1.05rem;
+      color: var(--gold-bright);
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sparkle-accent {
+      color: var(--sakura);
+      text-shadow: 0 0 10px rgba(244, 114, 182, 0.8);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: 'Lexend', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border-radius: 13px;
+      padding: 10px 16px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.22s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-magic {
+      background: linear-gradient(135deg, #7c3aed 0%, #c026d3 52%, #ec4899 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 240, 184, 0.55);
+      box-shadow: 0 6px 24px rgba(192, 38, 211, 0.38), inset 0 1px 0 rgba(255,255,255,0.28);
+      padding: 12px 20px;
+      font-size: 0.92rem;
+    }
+    .btn-magic:hover {
+      box-shadow: 0 8px 30px rgba(236, 72, 153, 0.52), 0 0 18px rgba(245, 208, 122, 0.35);
+      filter: brightness(1.08);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #d99b26, #f5d07a);
+      color: #160c2d;
+      border: 1px solid #fff4c9;
+      box-shadow: 0 6px 22px rgba(245, 208, 122, 0.3);
+    }
+    .btn-gold:hover { filter: brightness(1.07); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+    }
+    .btn-ghost:hover {
+      background: rgba(192, 132, 252, 0.16);
+      border-color: var(--gold);
+    }
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      border-radius: 10px;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    /* Form controls */
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--gold);
+      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+    }
+    .magic-input, .magic-select, .magic-textarea {
+      width: 100%;
+      background: rgba(10, 7, 26, 0.78);
+      border: 1px solid rgba(192, 132, 252, 0.3);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      font-family: 'Lexend', sans-serif;
+      font-size: 0.9rem;
+      padding: 11px 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .magic-textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+    .magic-input:focus, .magic-select:focus, .magic-textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(245, 208, 122, 0.16), 0 0 16px rgba(192, 132, 252, 0.24);
+    }
+    .magic-select option {
+      background: #140e2e;
+      color: #f4f1ff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 720px) {
+      .grid-2 { grid-template-columns: 1.2fr 1fr; }
+    }
+
+    /* Segmented mode toggle */
+    .seg-control {
+      display: flex;
+      background: rgba(9, 6, 24, 0.75);
+      border: 1px solid rgba(192, 132, 252, 0.26);
+      border-radius: 13px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .seg-control button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Lexend', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .seg-control button.active {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.55), rgba(236, 72, 153, 0.32));
+      color: var(--gold-bright);
+      box-shadow: inset 0 0 0 1px rgba(245, 208, 122, 0.35);
+    }
+
+    /* Switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: rgba(11, 8, 28, 0.58);
+      border: 1px solid rgba(192, 132, 252, 0.2);
+      border-radius: 13px;
+      font-size: 0.84rem;
+    }
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(132, 122, 168, 0.35);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      left: 3px; top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.25s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .switch input:checked + .slider {
+      background: linear-gradient(90deg, var(--violet-deep), var(--sakura));
+      box-shadow: 0 0 12px rgba(244, 114, 182, 0.45);
+    }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .spread-desc-box {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.14), rgba(103, 232, 249, 0.06));
+      border-left: 3px solid var(--gold);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Action Bar */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      align-items: center;
+    }
+
+    /* Celestial Spread Altar Board */
+    .altar-stage {
+      position: relative;
+      width: 100%;
+      min-height: 320px;
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at center, rgba(59, 29, 122, 0.48) 0%, rgba(16, 10, 38, 0.88) 70%, rgba(8, 5, 22, 0.96) 100%);
+      border: 1px solid var(--border-glow);
+      box-shadow: inset 0 0 60px rgba(124, 58, 237, 0.24), var(--shadow-magic);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .magic-circle-bg {
+      position: absolute;
+      width: min(86%, 460px);
+      aspect-ratio: 1;
+      opacity: 0.2;
+      pointer-events: none;
+      animation: spinSlow 60s linear infinite;
+    }
+    .altar-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+    .altar-empty {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 40px 20px;
+      max-width: 440px;
+    }
+    .altar-empty .rune-star {
+      font-size: 2.3rem;
+      color: var(--gold);
+      text-shadow: 0 0 22px rgba(245, 208, 122, 0.7);
+      animation: pulseGlow 2.6s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.72; transform: scale(0.96); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+    .altar-empty h3 {
+      margin: 10px 0 6px;
+      font-family: 'Cinzel', serif;
+      color: var(--gold-bright);
+      font-size: 1.05rem;
+    }
+    .altar-empty p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* 3D Tarot Card Slot on Board */
+    .board-slot {
+      position: absolute;
+      transform-origin: center center;
+      perspective: 1000px;
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s;
+    }
+    .board-slot:hover {
+      z-index: 25 !important;
+      filter: drop-shadow(0 0 16px rgba(245, 208, 122, 0.55));
+    }
+    .card-3d {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.23, 1, 0.32, 1);
+      border-radius: 10px;
+    }
+    .card-3d.revealed {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid rgba(245, 208, 122, 0.55);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+      background: #120b29;
+    }
+    .card-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .card-front {
+      transform: rotateY(180deg);
+    }
+    .card-front.reversed img {
+      transform: rotate(180deg);
+    }
+    .slot-badge {
+      position: absolute;
+      top: -8px;
+      left: -8px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f5d07a, #f472b6);
+      color: #140a29;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      z-index: 5;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.65);
+      border: 1.5px solid #fff7d6;
+    }
+    .slot-rev-dot {
+      position: absolute;
+      bottom: -6px;
+      right: -6px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: #be185d;
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: 700;
+      z-index: 5;
+      border: 1px solid #fbcfe8;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    }
+
+    @keyframes shuffleFloat {
+      0% { transform: translate(-50%, -50%) scale(0.85) rotate(-8deg); opacity: 0.4; }
+      50% { transform: translate(-50%, -56%) scale(1.06) rotate(6deg); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+    }
+    .shuffling .card-3d {
+      animation: cardShimmer 0.55s ease-in-out 2;
+    }
+    @keyframes cardShimmer {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.45) drop-shadow(0 0 18px var(--cyan)); }
+    }
+
+    /* Physical Input Grid */
+    .physical-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (min-width: 680px) {
+      .physical-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .physical-slot-row {
+      background: rgba(11, 8, 28, 0.68);
+      border: 1px solid rgba(192, 132, 252, 0.25);
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .physical-slot-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+    .physical-slot-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .physical-slot-controls select {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+    }
+    .orient-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid rgba(103, 232, 249, 0.4);
+      background: rgba(103, 232, 249, 0.12);
+      color: var(--cyan);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: 'Lexend', sans-serif;
+    }
+    .orient-btn.is-rev {
+      border-color: rgba(244, 114, 182, 0.5);
+      background: rgba(244, 114, 182, 0.16);
+      color: #f9a8d4;
+    }
+
+    /* Yes/No Susyn Banner */
+    .yesno-banner {
+      padding: 14px 16px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(244, 114, 182, 0.18));
+      border: 1px solid var(--gold);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .yesno-verdict {
+      font-family: 'Cinzel', serif;
+      font-size: 1.05rem;
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+    .yesno-counts {
+      display: flex;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .pill-gold { background: rgba(245, 208, 122, 0.16); color: var(--gold-bright); border: 1px solid rgba(245, 208, 122, 0.35); }
+    .pill-cyan { background: rgba(103, 232, 249, 0.14); color: var(--cyan); border: 1px solid rgba(103, 232, 249, 0.35); }
+    .pill-pink { background: rgba(244, 114, 182, 0.16); color: #f9a8d4; border: 1px solid rgba(244, 114, 182, 0.38); }
+    .pill-violet { background: rgba(192, 132, 252, 0.16); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.35); }
+
+    /* Copy Box Panel */
+    .copy-panel {
+      background: linear-gradient(135deg, rgba(28, 18, 66, 0.85), rgba(45, 20, 74, 0.72));
+      border: 1.5px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 0 28px rgba(245, 208, 122, 0.15);
+    }
+    .copy-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .copy-preview {
+      margin-top: 12px;
+      background: rgba(7, 5, 20, 0.85);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: 'Lexend', monospace;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: #e2dcf8;
+      white-space: pre-wrap;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    /* Result Cards List */
+    .result-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .result-item {
+      display: flex;
+      gap: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--bg-card-glass);
+      border: 1px solid rgba(192, 132, 252, 0.25);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .result-item:hover {
+      border-color: var(--gold);
+    }
+    .result-thumb {
+      width: 74px;
+      aspect-ratio: 600 / 1003;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1.5px solid rgba(245, 208, 122, 0.55);
+      flex-shrink: 0;
+      cursor: pointer;
+      background: #100926;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.5);
+    }
+    .result-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .result-thumb.reversed img { transform: rotate(180deg); }
+    .result-body { flex: 1; min-width: 0; }
+    .result-slot-tag {
+      font-size: 0.74rem;
+      color: var(--gold);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .result-card-title {
+      margin: 2px 0 6px;
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      color: #fff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .result-slot-desc {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      font-style: italic;
+    }
+    .result-meaning {
+      font-size: 0.84rem;
+      color: var(--text-main);
+      margin: 0 0 6px;
+    }
+    .result-advice {
+      font-size: 0.82rem;
+      color: #ddd6fe;
+      margin: 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(124, 58, 237, 0.14);
+      border-left: 2.5px solid var(--cyan);
+    }
+    .result-rev-box {
+      font-size: 0.82rem;
+      color: #fbcfe8;
+      margin: 6px 0 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(236, 72, 153, 0.14);
+      border-left: 2.5px solid var(--sakura);
+    }
+
+    /* Library / Grimoire Grid */
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .chip {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(192, 132, 252, 0.3);
+      background: rgba(15, 10, 36, 0.72);
+      color: var(--text-muted);
+      font-family: 'Lexend', sans-serif;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chip.active {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.65), rgba(244, 114, 182, 0.4));
+      color: var(--gold-bright);
+      border-color: var(--gold);
+    }
+    .deck-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (min-width: 640px) {
+      .deck-grid { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 14px; }
+    }
+    .deck-card {
+      background: var(--bg-card-glass);
+      border: 1px solid rgba(192, 132, 252, 0.24);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .deck-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+      box-shadow: 0 10px 26px rgba(192, 132, 252, 0.28), 0 0 14px rgba(245, 208, 122, 0.25);
+    }
+    .deck-card-img {
+      width: 100%;
+      aspect-ratio: 600 / 1003;
+      background: #100926;
+      overflow: hidden;
+    }
+    .deck-card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .deck-card-meta {
+      padding: 8px 9px;
+      text-align: center;
+    }
+    .deck-card-meta .num {
+      font-size: 0.68rem;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+    .deck-card-meta .title {
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+
+    /* Journal Items */
+    .journal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .journal-card {
+      background: var(--bg-card-glass);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .journal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .journal-date {
+      font-size: 0.74rem;
+      color: var(--text-dim);
+    }
+    .journal-problem {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #fff;
+      margin: 4px 0 10px;
+    }
+    .journal-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 3, 15, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 760px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: linear-gradient(155deg, #1b1140 0%, #100a28 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.85), 0 0 36px rgba(192, 132, 252, 0.3);
+      position: relative;
+      animation: modalPop 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.94) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(245, 208, 122, 0.45);
+      background: rgba(15, 10, 36, 0.8);
+      color: var(--gold-bright);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (min-width: 640px) {
+      .modal-grid { grid-template-columns: 230px 1fr; }
+    }
+    .modal-art {
+      width: min(230px, 70%);
+      margin: 0 auto;
+      aspect-ratio: 600 / 1003;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.7), 0 0 24px rgba(192, 132, 252, 0.35);
+    }
+    .modal-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+    .modal-art.reversed img { transform: rotate(180deg); }
+    .modal-info h2 {
+      margin: 0 0 6px;
+      font-family: 'Cinzel', serif;
+      font-size: 1.25rem;
+      color: var(--gold-bright);
+      padding-right: 32px;
+    }
+    .modal-block {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: rgba(10, 7, 26, 0.6);
+      border: 1px solid rgba(192, 132, 252, 0.22);
+    }
+    .modal-block h4 {
+      margin: 0 0 5px;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+    }
+    .modal-block p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-main);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(86px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      z-index: 200;
+      background: linear-gradient(135deg, #2b1863, #5b1d78);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.75), 0 0 20px rgba(245, 208, 122, 0.3);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    @media (min-width: 768px) {
+      .toast { bottom: 26px; }
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: fadeIn 0.28s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hidden { display: none !important; }
+
+    /* Offline progress bar */
+    .offline-bar {
+      margin-top: 8px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      overflow: hidden;
+    }
+    .offline-bar > div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--gold));
+      transition: width 0.2s ease;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="magicCanvas"></canvas>
+  <div class="aurora"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-crest" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="28" stroke="#f5d07a" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <circle cx="32" cy="32" r="20" stroke="#c084fc" stroke-width="1.4"/>
+            <path d="M32 6 L36.5 27.5 L58 32 L36.5 36.5 L32 58 L27.5 36.5 L6 32 L27.5 27.5 Z" fill="url(#starGrad)"/>
+            <defs>
+              <linearGradient id="starGrad" x1="6" y1="6" x2="58" y2="58">
+                <stop offset="0%" stop-color="#fff0b8"/>
+                <stop offset="50%" stop-color="#f472b6"/>
+                <stop offset="100%" stop-color="#67e8f9"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Mystical Manga Tarot</h1>
+          <span>✦ Grimoire Bahasa Indonesia ✦</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnOfflineCache" class="btn btn-ghost btn-sm" title="Simpan seluruh 79 kartu untuk mode offline">
+          ✦ Offline
+        </button>
+      </div>
+    </header>
+
+    <!-- Offline Cache Progress Strip -->
+    <div id="offlineProgressWrap" class="panel hidden" style="padding:12px 16px; margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+        <span id="offlineStatusText" style="color:var(--gold-bright);">Menyimpan aset kartu ke perangkat...</span>
+        <span id="offlinePercent" style="color:var(--cyan); font-weight:600;">0%</span>
+      </div>
+      <div class="offline-bar"><div id="offlineFill"></div></div>
+    </div>
+
+    <!-- Desktop Navigation -->
+    <nav class="desktop-nav" aria-label="Menu Utama">
+      <button class="nav-btn active" data-tab="reading">✦ Meja Ramalan</button>
+      <button class="nav-btn" data-tab="library">✧ Pustaka 78 Kartu</button>
+      <button class="nav-btn" data-tab="journal">☾ Jurnal Bacaan</button>
+    </nav>
+
+    <!-- ==================== TAB 1: READING ==================== -->
+    <section id="tab-reading" class="tab-pane active">
+      <div class="panel panel-gold">
+        <div class="panel-header">
+          <h2 class="section-title"><span class="sparkle-accent">✦</span> Persiapan Tebaran</h2>
+          <span class="pill pill-violet" id="spreadCountBadge">3 Kartu</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="problemInput">Detail Masalah / Pertanyaan</label>
+            <textarea id="problemInput" class="magic-textarea" placeholder="Tuliskan pertanyaan atau situasi yang ingin dibaca... (contoh: Bagaimana arah keputusan karierku 3 bulan ke depan?)"></textarea>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div>
+              <label class="field-label" for="spreadSelect">Pilih Tebaran</label>
+              <select id="spreadSelect" class="magic-select"></select>
+            </div>
+            <div>
+              <label class="field-label">Mode Pengambilan Kartu</label>
+              <div class="seg-control">
+                <button type="button" id="modeDigital" class="active">✦ Kocok Digital</button>
+                <button type="button" id="modePhysical">❖ Input Kartu Fisik</button>
+              </div>
+            </div>
+            <div class="switch-row" id="reversedSwitchRow">
+              <span>Izinkan Kartu Terbalik <em>(Reversed)</em></span>
+              <label class="switch">
+                <input type="checkbox" id="allowReversed" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="spread-desc-box" id="spreadDescBox"></div>
+
+        <!-- Physical Deck Selector (visible only in Physical mode) -->
+        <div id="physicalBuilder" class="hidden">
+          <div style="margin-top:14px; font-size:0.82rem; color:var(--cyan);">
+            ✦ Pilih kartu yang keluar dari dek fisikmu pada tiap posisi tebaran, lalu klik <strong>Tampilkan Hasil</strong>.
+          </div>
+          <div id="physicalSlotsGrid" class="physical-grid"></div>
+        </div>
+
+        <div class="action-bar">
+          <button id="btnDraw" class="btn btn-magic">✦ Kocok & Tebar Kartu ✦</button>
+          <button id="btnRevealAll" class="btn btn-gold hidden">✧ Buka Semua Kartu</button>
+          <button id="btnReset" class="btn btn-ghost hidden">↺ Ulangi</button>
+        </div>
+      </div>
+
+      <!-- Interactive Celestial Spread Canvas -->
+      <div id="altarStage" class="altar-stage">
+        <svg class="magic-circle-bg" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+          <circle cx="200" cy="200" r="190" stroke="#f5d07a" stroke-width="1.2" stroke-dasharray="6 5"/>
+          <circle cx="200" cy="200" r="172" stroke="#c084fc" stroke-width="1"/>
+          <circle cx="200" cy="200" r="130" stroke="#f472b6" stroke-width="0.9" stroke-dasharray="2 6"/>
+          <polygon points="200,26 350,286 50,286" stroke="#f5d07a" stroke-width="1" fill="none"/>
+          <polygon points="200,374 50,114 350,114" stroke="#67e8f9" stroke-width="1" fill="none"/>
+          <rect x="78" y="78" width="244" height="244" stroke="#c084fc" stroke-width="0.8" transform="rotate(45 200 200)"/>
+          <circle cx="200" cy="200" r="52" stroke="#f5d07a" stroke-width="1"/>
+        </svg>
+
+        <div id="altarEmpty" class="altar-empty">
+          <div class="rune-star">✦ ☾ ✦</div>
+          <h3>Altar Ramalan Siap Digunakan</h3>
+          <p>Isi detail masalahmu, pilih tebaran yang diinginkan, lalu tekan <strong>Kocok & Tebar Kartu</strong>. Ketuk tiap kartu tertutup untuk membukanya satu per satu.</p>
+        </div>
+        <div id="altarInner" class="altar-inner hidden"></div>
+      </div>
+
+      <!-- Susyn Yes/No Auto Verdict -->
+      <div id="yesNoBanner" class="yesno-banner hidden"></div>
+
+      <!-- Copy & Save Panel (shows once at least 1 card is drawn) -->
+      <div id="copyPanel" class="copy-panel hidden">
+        <div class="panel-header" style="margin-bottom:10px;">
+          <h3 class="section-title"><span class="sparkle-accent">✦</span> Salin Hasil Bacaan</h3>
+          <div class="seg-control" style="max-width:340px;">
+            <button type="button" id="copyModeFull" class="active">Lengkap (+ Makna)</button>
+            <button type="button" id="copyModeCompact">Ringkas (Siap AI)</button>
+          </div>
+        </div>
+        <div class="copy-actions">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button id="btnCopyReading" class="btn btn-gold">✦ Copas Hasil Bacaan</button>
+            <button id="btnSaveJournal" class="btn btn-ghost">☾ Simpan ke Jurnal</button>
+          </div>
+          <button id="btnTogglePreview" class="btn btn-ghost btn-sm">Lihat Pratinjau Teks</button>
+        </div>
+        <div id="copyPreviewBox" class="copy-preview hidden"></div>
+      </div>
+
+      <!-- Detailed Card Breakdown per Spread Position -->
+      <div id="resultsSection" class="panel hidden">
+        <div class="panel-header">
+          <h3 class="section-title"><span class="sparkle-accent">✧</span> Rincian Bacaan per Posisi</h3>
+          <span class="pill pill-cyan" id="revealProgressPill">0 / 0 Terbuka</span>
+        </div>
+        <div id="resultsList" class="result-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LIBRARY ==================== -->
+    <section id="tab-library" class="tab-pane">
+      <div class="panel panel-gold">
+        <div class="panel-header">
+          <h2 class="section-title"><span class="sparkle-accent">✧</span> Pustaka Grimoire (78 Kartu)</h2>
+          <span class="pill pill-gold" id="libraryCountPill">78 Kartu</span>
+        </div>
+        <input id="librarySearch" class="magic-input" type="search" placeholder="Cari kartu (misal: The Fool, Pedang, Bulan, Cinta, Ratu...)" />
+        <div class="filter-chips" id="suitFilters">
+          <button class="chip active" data-suit="ALL">Semua (78)</button>
+          <button class="chip" data-suit="Majors">✦ Arcana Mayor (22)</button>
+          <button class="chip" data-suit="Wands">🔥 Tongkat (14)</button>
+          <button class="chip" data-suit="Cups">💧 Piala (14)</button>
+          <button class="chip" data-suit="Swords">⚔️ Pedang (14)</button>
+          <button class="chip" data-suit="Coins">🪙 Koin (14)</button>
+        </div>
+        <div id="deckGrid" class="deck-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: JOURNAL ==================== -->
+    <section id="tab-journal" class="tab-pane">
+      <div class="panel panel-gold">
+        <div class="panel-header">
+          <h2 class="section-title"><span class="sparkle-accent">☾</span> Jurnal Bacaan Tersimpan</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnExportJson" class="btn btn-ghost btn-sm">⬇ Ekspor JSON</button>
+            <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+              ⬆ Impor JSON
+              <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+        <div id="journalList" class="journal-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Navigasi Bawah">
+    <button class="nav-btn active" data-tab="reading">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+      <span>Ramalan</span>
+    </button>
+    <button class="nav-btn" data-tab="library">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+      <span>Pustaka</span>
+    </button>
+    <button class="nav-btn" data-tab="journal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <span>Jurnal</span>
+    </button>
+  </nav>
+
+  <!-- Card Detail Modal -->
+  <div id="cardModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button id="modalClose" class="modal-close" aria-label="Tutup">✕</button>
+      <div class="modal-grid">
+        <div>
+          <div id="modalArtWrap" class="modal-art">
+            <img id="modalArtImg" src="" alt="" />
+          </div>
+          <div style="text-align:center; margin-top:10px;">
+            <button id="modalFlipOrient" class="btn btn-ghost btn-sm">↻ Balik Tegak / Terbalik</button>
+          </div>
+        </div>
+        <div class="modal-info">
+          <div id="modalBadges" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"></div>
+          <h2 id="modalTitle"></h2>
+          <div id="modalSlotNote" class="spread-desc-box hidden" style="margin:6px 0 10px;"></div>
+          <div class="modal-block">
+            <h4>✦ Makna Ramalan (Tegak)</h4>
+            <p id="modalDiv"></p>
+          </div>
+          <div class="modal-block" style="border-color:rgba(103,232,249,0.28);">
+            <h4 style="color:var(--cyan);">✧ Saran Kartu</h4>
+            <p id="modalAdv"></p>
+          </div>
+          <div class="modal-block" style="border-color:rgba(244,114,182,0.3);">
+            <h4 style="color:#f9a8d4;">☾ Makna Terbalik (Reversed)</h4>
+            <p id="modalRev"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script src="./data/cards.js"></script>
+  <script>
+    (() => {
+      const CARDS = window.TAROT_CARDS || [];
+      const SPREADS = window.TAROT_SPREADS || [];
+      const STORAGE_KEY = 'mystical_manga_tarot_journal_v1';
+      const CACHE_NAME = 'manga-tarot-grimoire-v1';
+
+      // State
+      const state = {
+        mode: 'digital', // 'digital' | 'physical'
+        spreadId: 'three_ppf',
+        drawn: [], // [{ slotIndex, cardId, reversed, revealed }]
+        copyStyle: 'full', // 'full' | 'compact'
+        librarySuit: 'ALL',
+        libraryQuery: '',
+        journal: loadJournal(),
+        modalCardId: null,
+        modalReversed: false
+      };
+
+      // DOM refs
+      const $ = (id) => document.getElementById(id);
+      const problemInput = $('problemInput');
+      const spreadSelect = $('spreadSelect');
+      const spreadCountBadge = $('spreadCountBadge');
+      const spreadDescBox = $('spreadDescBox');
+      const allowReversed = $('allowReversed');
+      const reversedSwitchRow = $('reversedSwitchRow');
+      const modeDigitalBtn = $('modeDigital');
+      const modePhysicalBtn = $('modePhysical');
+      const physicalBuilder = $('physicalBuilder');
+      const physicalSlotsGrid = $('physicalSlotsGrid');
+      const btnDraw = $('btnDraw');
+      const btnRevealAll = $('btnRevealAll');
+      const btnReset = $('btnReset');
+      const altarStage = $('altarStage');
+      const altarEmpty = $('altarEmpty');
+      const altarInner = $('altarInner');
+      const yesNoBanner = $('yesNoBanner');
+      const copyPanel = $('copyPanel');
+      const copyModeFull = $('copyModeFull');
+      const copyModeCompact = $('copyModeCompact');
+      const btnCopyReading = $('btnCopyReading');
+      const btnSaveJournal = $('btnSaveJournal');
+      const btnTogglePreview = $('btnTogglePreview');
+      const copyPreviewBox = $('copyPreviewBox');
+      const resultsSection = $('resultsSection');
+      const resultsList = $('resultsList');
+      const revealProgressPill = $('revealProgressPill');
+      const librarySearch = $('librarySearch');
+      const libraryCountPill = $('libraryCountPill');
+      const deckGrid = $('deckGrid');
+      const journalList = $('journalList');
+      const toastEl = $('toast');
+
+      // Helpers
+      function cardImgPath(id) {
+        return `./cards/${String(id).padStart(2, '0')}.webp`;
+      }
+      function getSpread(id = state.spreadId) {
+        return SPREADS.find((s) => s.id === id) || SPREADS[0];
+      }
+      function getCard(id) {
+        return CARDS[id];
+      }
+      let toastTimer;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+      function loadJournal() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        } catch { return []; }
+      }
+      function saveJournalStorage() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.journal));
+      }
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      }
+
+      // ================= MAGIC PARTICLE CANVAS =================
+      function initMagicCanvas() {
+        const canvas = $('magicCanvas');
+        const ctx = canvas.getContext('2d');
+        let w, h, stars = [], motes = [];
+        const colors = ['#f5d07a', '#f472b6', '#c084fc', '#67e8f9', '#ffffff'];
+
+        function resize() {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+          const starCount = Math.min(95, Math.floor((w * h) / 14000));
+          stars = Array.from({ length: starCount }, () => ({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 1.4 + 0.3,
+            a: Math.random(),
+            da: (Math.random() * 0.015 + 0.004) * (Math.random() > 0.5 ? 1 : -1)
+          }));
+          motes = Array.from({ length: 24 }, () => ({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 2.2 + 0.8,
+            vy: -(Math.random() * 0.32 + 0.1),
+            vx: (Math.random() - 0.5) * 0.25,
+            c: colors[Math.floor(Math.random() * colors.length)],
+            alpha: Math.random() * 0.65 + 0.2
+          }));
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        function tick() {
+          ctx.clearRect(0, 0, w, h);
+          for (const s of stars) {
+            s.a += s.da;
+            if (s.a > 0.95 || s.a < 0.15) s.da *= -1;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 245, 220, ${s.a.toFixed(2)})`;
+            ctx.fill();
+          }
+          for (const m of motes) {
+            m.x += m.vx;
+            m.y += m.vy;
+            if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; }
+            if (m.x < -10) m.x = w + 10;
+            if (m.x > w + 10) m.x = -10;
+            ctx.save();
+            ctx.globalAlpha = m.alpha;
+            ctx.fillStyle = m.c;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = m.c;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          requestAnimationFrame(tick);
+        }
+        tick();
+      }
+
+      // ================= NAVIGATION =================
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.nav-btn').forEach((b) =>
+            b.classList.toggle('active', b.dataset.tab === target)
+          );
+          document.querySelectorAll('.tab-pane').forEach((p) =>
+            p.classList.toggle('active', p.id === `tab-${target}`)
+          );
+          if (target === 'journal') renderJournal();
+        });
+      });
+
+      // ================= SPREAD SELECTOR & PHYSICAL BUILDER =================
+      function initSpreads() {
+        spreadSelect.innerHTML = SPREADS.map(
+          (s) => `<option value="${s.id}">${s.name} (${s.slots.length} Kartu)</option>`
+        ).join('');
+        spreadSelect.value = state.spreadId;
+        updateSpreadInfo();
+      }
+
+      function updateSpreadInfo() {
+        const sp = getSpread();
+        spreadCountBadge.textContent = `${sp.slots.length} Kartu`;
+        spreadDescBox.innerHTML = `<strong>${escapeHtml(sp.name)}</strong> — ${escapeHtml(sp.desc)}`;
+        buildPhysicalInputs();
+      }
+
+      function buildPhysicalInputs() {
+        const sp = getSpread();
+        const cardOptions = CARDS.map(
+          (c) => `<option value="${c.id}">${String(c.id).padStart(2, '0')} — ${escapeHtml(c.name)}</option>`
+        ).join('');
+        physicalSlotsGrid.innerHTML = sp.slots.map((slot, idx) => `
+          <div class="physical-slot-row" data-slot="${idx}">
+            <div class="physical-slot-head">
+              <span>${idx + 1}. ${escapeHtml(slot.title)}</span>
+            </div>
+            <div class="physical-slot-controls">
+              <select class="magic-select phys-card-select" data-slot="${idx}">
+                <option value="">-- Pilih Kartu --</option>
+                ${cardOptions}
+              </select>
+              <button type="button" class="orient-btn phys-orient-btn" data-slot="${idx}" data-rev="false">Tegak</button>
+            </div>
+          </div>
+        `).join('');
+
+        physicalSlotsGrid.querySelectorAll('.phys-orient-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const isRev = btn.dataset.rev === 'true';
+            btn.dataset.rev = String(!isRev);
+            btn.classList.toggle('is-rev', !isRev);
+            btn.textContent = !isRev ? 'Terbalik' : 'Tegak';
+          });
+        });
+      }
+
+      spreadSelect.addEventListener('change', () => {
+        state.spreadId = spreadSelect.value;
+        updateSpreadInfo();
+        resetReading();
+      });
+
+      function setMode(mode) {
+        state.mode = mode;
+        modeDigitalBtn.classList.toggle('active', mode === 'digital');
+        modePhysicalBtn.classList.toggle('active', mode === 'physical');
+        physicalBuilder.classList.toggle('hidden', mode !== 'physical');
+        reversedSwitchRow.classList.toggle('hidden', mode !== 'digital');
+        btnDraw.textContent = mode === 'digital' ? '✦ Kocok & Tebar Kartu ✦' : '✦ Tampilkan Hasil Kartu Fisik ✦';
+      }
+      modeDigitalBtn.addEventListener('click', () => setMode('digital'));
+      modePhysicalBtn.addEventListener('click', () => setMode('physical'));
+
+      // ================= DRAW & RENDER SPREAD BOARD =================
+      function fisherYatesShuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function drawReading() {
+        const sp = getSpread();
+        if (state.mode === 'digital') {
+          const deckIds = fisherYatesShuffle(CARDS.map((c) => c.id));
+          const revAllowed = allowReversed.checked;
+          state.drawn = sp.slots.map((_, idx) => ({
+            slotIndex: idx,
+            cardId: deckIds[idx],
+            reversed: revAllowed ? Math.random() < 0.35 : false,
+            revealed: false
+          }));
+          renderBoard(true);
+          renderResults();
+          showToast(`✦ ${sp.slots.length} kartu ditebar! Ketuk kartu untuk membukanya.`);
+        } else {
+          // Physical input
+          const selects = [...physicalSlotsGrid.querySelectorAll('.phys-card-select')];
+          const orients = [...physicalSlotsGrid.querySelectorAll('.phys-orient-btn')];
+          const chosen = [];
+          const seen = new Set();
+          for (let i = 0; i < selects.length; i++) {
+            const val = selects[i].value;
+            if (val === '') {
+              showToast(`Pilih kartu untuk posisi ${i + 1} terlebih dahulu.`);
+              selects[i].focus();
+              return;
+            }
+            const cid = parseInt(val, 10);
+            if (seen.has(cid)) {
+              showToast(`Kartu "${getCard(cid).name}" terpilih lebih dari sekali.`);
+              return;
+            }
+            seen.add(cid);
+            chosen.push({
+              slotIndex: i,
+              cardId: cid,
+              reversed: orients[i].dataset.rev === 'true',
+              revealed: true
+            });
+          }
+          state.drawn = chosen;
+          renderBoard(false);
+          renderResults();
+          showToast('✦ Bacaan kartu fisik siap dibaca & disalin!');
+        }
+      }
+
+      function resetReading() {
+        state.drawn = [];
+        altarEmpty.classList.remove('hidden');
+        altarInner.classList.add('hidden');
+        altarInner.innerHTML = '';
+        altarStage.style.height = '';
+        btnRevealAll.classList.add('hidden');
+        btnReset.classList.add('hidden');
+        copyPanel.classList.add('hidden');
+        yesNoBanner.classList.add('hidden');
+        resultsSection.classList.add('hidden');
+        copyPreviewBox.classList.add('hidden');
+      }
+
+      function renderBoard(animateShuffle = false) {
+        const sp = getSpread();
+        if (!state.drawn.length) return;
+
+        altarEmpty.classList.add('hidden');
+        altarInner.classList.remove('hidden');
+        btnReset.classList.remove('hidden');
+        const hasHidden = state.drawn.some((d) => !d.revealed);
+        btnRevealAll.classList.toggle('hidden', !hasHidden);
+
+        // Compute dynamic layout bounds from slot (x, y)
+        const stageW = Math.max(300, altarStage.clientWidth - 28);
+        const xs = sp.slots.map((s) => s.x);
+        const ys = sp.slots.map((s) => s.y);
+        const minX = Math.min(...xs), maxX = Math.max(...xs);
+        const minY = Math.min(...ys), maxY = Math.max(...ys);
+        const spanX = (maxX - minX) + 1.35;
+        const spanY = (maxY - minY) + 1.45;
+        const aspect = 1003 / 600; // ~1.671
+
+        // Card unit width in px
+        let cardW = Math.min(138, Math.max(54, Math.floor((stageW * 0.92) / spanX)));
+        if (sp.slots.length === 1) cardW = Math.min(180, Math.floor(stageW * 0.48));
+        const cardH = Math.round(cardW * aspect);
+        const stepX = cardW * 1.06;
+        const stepY = cardH * 0.86;
+
+        const boardContentH = Math.max(cardH + 56, Math.round((maxY - minY) * stepY + cardH + 64));
+        altarStage.style.height = `${boardContentH}px`;
+
+        const centerX = altarStage.clientWidth / 2;
+        const centerY = boardContentH / 2;
+        const midX = (minX + maxX) / 2;
+        const midY = (minY + maxY) / 2;
+
+        altarInner.innerHTML = '';
+        state.drawn.forEach((item, idx) => {
+          const slot = sp.slots[idx];
+          const card = getCard(item.cardId);
+          const left = centerX + (slot.x - midX) * stepX - cardW / 2;
+          const top = centerY + (slot.y - midY) * stepY - cardH / 2;
+          const angle = slot.angle || 0;
+
+          const el = document.createElement('div');
+          el.className = 'board-slot' + (animateShuffle ? ' shuffling' : '');
+          el.style.width = `${cardW}px`;
+          el.style.height = `${cardH}px`;
+          el.style.left = `${left}px`;
+          el.style.top = `${top}px`;
+          el.style.zIndex = angle !== 0 ? 12 : idx + 2;
+          el.style.transform = angle ? `rotate(${angle}deg)` : 'none';
+          el.title = `${idx + 1}. ${slot.title}`;
+
+          el.innerHTML = `
+            <span class="slot-badge" style="${angle ? `transform:rotate(${-angle}deg)` : ''}">${idx + 1}</span>
+            ${item.revealed && item.reversed ? `<span class="slot-rev-dot" style="${angle ? `transform:rotate(${-angle}deg)` : ''}">REV</span>` : ''}
+            <div class="card-3d ${item.revealed ? 'revealed' : ''}">
+              <div class="card-face card-back">
+                <img src="./cards/back.webp" alt="Kartu Tertutup" />
+              </div>
+              <div class="card-face card-front ${item.reversed ? 'reversed' : ''}">
+                <img src="${cardImgPath(card.id)}" alt="${escapeHtml(card.name)}" />
+              </div>
+            </div>
+          `;
+
+          el.addEventListener('click', () => {
+            if (!item.revealed) {
+              item.revealed = true;
+              el.querySelector('.card-3d').classList.add('revealed');
+              if (item.reversed) {
+                const dot = document.createElement('span');
+                dot.className = 'slot-rev-dot';
+                if (angle) dot.style.transform = `rotate(${-angle}deg)`;
+                dot.textContent = 'REV';
+                el.appendChild(dot);
+              }
+              const stillHidden = state.drawn.some((d) => !d.revealed);
+              btnRevealAll.classList.toggle('hidden', !stillHidden);
+              renderResults();
+            } else {
+              openCardModal(card.id, item.reversed, `${idx + 1}. ${slot.title} — ${slot.desc}`);
+            }
+          });
+
+          altarInner.appendChild(el);
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        if (state.drawn.length) renderBoard(false);
+      });
+
+      btnDraw.addEventListener('click', drawReading);
+      btnReset.addEventListener('click', resetReading);
+      btnRevealAll.addEventListener('click', () => {
+        state.drawn.forEach((d) => (d.revealed = true));
+        renderBoard(false);
+        renderResults();
+      });
+
+      // ================= SUSYN YES/NO TALLY =================
+      function computeSusynSummary(drawnList) {
+        let yes = 0, no = 0;
+        drawnList.forEach((d) => {
+          const c = getCard(d.cardId);
+          if (c.yesNo === 'Ya') yes++; else no++;
+        });
+        let verdict = '';
+        if (yes === 5) verdict = 'YA Mutlak ✦';
+        else if (no === 5) verdict = 'TIDAK Mutlak';
+        else if (yes > no) verdict = 'YA, dengan syarat / catatan...';
+        else verdict = 'TIDAK, kecuali ada perubahan...';
+        return { yes, no, verdict };
+      }
+
+      // ================= RENDER RESULTS & COPY FORMATTER =================
+      function renderResults() {
+        const sp = getSpread();
+        const revealedCount = state.drawn.filter((d) => d.revealed).length;
+        revealProgressPill.textContent = `${revealedCount} / ${state.drawn.length} Terbuka`;
+
+        resultsSection.classList.toggle('hidden', state.drawn.length === 0);
+        copyPanel.classList.toggle('hidden', revealedCount === 0);
+
+        // Susyn Yes/No banner
+        if (sp.isYesNo && revealedCount === sp.slots.length) {
+          const sum = computeSusynSummary(state.drawn);
+          yesNoBanner.classList.remove('hidden');
+          yesNoBanner.innerHTML = `
+            <div>
+              <div style="font-size:0.74rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em;">Skor Tebaran Ya/Tidak Susyn</div>
+              <div class="yesno-verdict">${sum.verdict}</div>
+            </div>
+            <div class="yesno-counts">
+              <span class="pill pill-cyan">YA: ${sum.yes}</span>
+              <span class="pill pill-pink">TIDAK: ${sum.no}</span>
+            </div>
+          `;
+        } else {
+          yesNoBanner.classList.add('hidden');
+        }
+
+        resultsList.innerHTML = state.drawn.map((item, idx) => {
+          const slot = sp.slots[idx];
+          if (!item.revealed) {
+            return `
+              <div class="result-item" style="opacity:0.65; cursor:pointer;" data-reveal-idx="${idx}">
+                <div class="result-thumb"><img src="./cards/back.webp" alt="Tertutup" /></div>
+                <div class="result-body" style="display:flex; flex-direction:column; justify-content:center;">
+                  <div class="result-slot-tag">${idx + 1}. ${escapeHtml(slot.title)}</div>
+                  <div style="font-size:0.88rem; color:var(--text-muted); margin-top:4px;">Kartu masih tertutup — ketuk di sini atau di altar untuk membuka ✦</div>
+                </div>
+              </div>
+            `;
+          }
+          const c = getCard(item.cardId);
+          const orientPill = item.reversed
+            ? `<span class="pill pill-pink">Terbalik (Reversed)</span>`
+            : `<span class="pill pill-cyan">Tegak (Upright)</span>`;
+          const yesNoPill = sp.isYesNo
+            ? `<span class="pill ${c.yesNo === 'Ya' ? 'pill-gold' : 'pill-violet'}">${c.yesNo}</span>`
+            : '';
+
+          return `
+            <div class="result-item">
+              <div class="result-thumb ${item.reversed ? 'reversed' : ''}" data-open-idx="${idx}">
+                <img src="${cardImgPath(c.id)}" alt="${escapeHtml(c.name)}" />
+              </div>
+              <div class="result-body">
+                <div class="result-slot-tag">${idx + 1}. ${escapeHtml(slot.title)}</div>
+                <div class="result-card-title">
+                  <span>${escapeHtml(c.name)}</span>
+                  ${orientPill} ${yesNoPill}
+                </div>
+                <div class="result-slot-desc">${escapeHtml(slot.desc)}</div>
+                ${!item.reversed ? `
+                  <p class="result-meaning"><strong>Makna:</strong> ${escapeHtml(c.div)}</p>
+                  <p class="result-advice"><strong>Saran:</strong> ${escapeHtml(c.adv)}</p>
+                ` : `
+                  <p class="result-rev-box"><strong>Makna Terbalik:</strong> ${escapeHtml(c.rev)}</p>
+                  <p class="result-meaning" style="margin-top:6px; font-size:0.8rem; color:var(--text-muted);"><strong>Konteks Dasar Kartu:</strong> ${escapeHtml(c.div)}</p>
+                `}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        resultsList.querySelectorAll('[data-reveal-idx]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const idx = parseInt(el.dataset.revealIdx, 10);
+            state.drawn[idx].revealed = true;
+            renderBoard(false);
+            renderResults();
+          });
+        });
+
+        resultsList.querySelectorAll('[data-open-idx]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const idx = parseInt(el.dataset.openIdx, 10);
+            const item = state.drawn[idx];
+            const slot = sp.slots[idx];
+            openCardModal(item.cardId, item.reversed, `${idx + 1}. ${slot.title} — ${slot.desc}`);
+          });
+        });
+
+        updateCopyPreview();
+      }
+
+      function buildReadingCopyText(problem, spreadId, drawnList, style = state.copyStyle) {
+        const sp = getSpread(spreadId);
+        const cleanProblem = (problem || '').trim() || '(Tidak dituliskan)';
+        const lines = [];
+        lines.push('✨ MYSTICAL MANGA TAROT — HASIL BACAAN ✨');
+        lines.push('');
+        lines.push('Detail Masalah:');
+        lines.push(cleanProblem);
+        lines.push('');
+        lines.push('Tebaran:');
+        lines.push(`${sp.name} (${sp.slots.length} Kartu)`);
+        lines.push('');
+        lines.push('Hasil Bacaan:');
+
+        drawnList.forEach((item, idx) => {
+          const slot = sp.slots[idx];
+          if (!item.revealed) {
+            lines.push(`${idx + 1}. [${slot.title}] — (Belum dibuka)`);
+            return;
+          }
+          const c = getCard(item.cardId);
+          const orient = item.reversed ? 'Terbalik / Reversed' : 'Tegak / Upright';
+          const yn = sp.isYesNo ? ` | Nilai: ${c.yesNo}` : '';
+          lines.push(`${idx + 1}. [${slot.title}] — ${c.name} (${orient}${yn})`);
+          lines.push(`   • Letak/Posisi: ${slot.desc}`);
+          if (style === 'full') {
+            if (item.reversed) {
+              lines.push(`   • Makna Terbalik: ${c.rev}`);
+              lines.push(`   • Konteks Dasar: ${c.div}`);
+            } else {
+              lines.push(`   • Makna: ${c.div}`);
+              lines.push(`   • Saran: ${c.adv}`);
+            }
+          }
+        });
+
+        if (sp.isYesNo && drawnList.every((d) => d.revealed)) {
+          const sum = computeSusynSummary(drawnList);
+          lines.push('');
+          lines.push(`Ringkasan Skor Ya/Tidak: ${sum.verdict} (YA: ${sum.yes}, TIDAK: ${sum.no})`);
+        }
+
+        return lines.join('\n');
+      }
+
+      function updateCopyPreview() {
+        if (!state.drawn.length) return;
+        copyPreviewBox.textContent = buildReadingCopyText(problemInput.value, state.spreadId, state.drawn, state.copyStyle);
+      }
+
+      problemInput.addEventListener('input', updateCopyPreview);
+
+      copyModeFull.addEventListener('click', () => {
+        state.copyStyle = 'full';
+        copyModeFull.classList.add('active');
+        copyModeCompact.classList.remove('active');
+        updateCopyPreview();
+      });
+      copyModeCompact.addEventListener('click', () => {
+        state.copyStyle = 'compact';
+        copyModeCompact.classList.add('active');
+        copyModeFull.classList.remove('active');
+        updateCopyPreview();
+      });
+      btnTogglePreview.addEventListener('click', () => {
+        const isHidden = copyPreviewBox.classList.toggle('hidden');
+        btnTogglePreview.textContent = isHidden ? 'Lihat Pratinjau Teks' : 'Sembunyikan Pratinjau';
+        updateCopyPreview();
+      });
+
+      async function copyText(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('✦ Hasil bacaan berhasil disalin ke clipboard!');
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('✦ Hasil bacaan berhasil disalin!');
+        }
+      }
+
+      btnCopyReading.addEventListener('click', () => {
+        const text = buildReadingCopyText(problemInput.value, state.spreadId, state.drawn, state.copyStyle);
+        copyText(text);
+      });
+
+      btnSaveJournal.addEventListener('click', () => {
+        if (!state.drawn.some((d) => d.revealed)) {
+          showToast('Buka minimal satu kartu sebelum menyimpan.');
+          return;
+        }
+        const entry = {
+          id: Date.now(),
+          createdAt: new Date().toISOString(),
+          problem: problemInput.value.trim() || '(Tanpa detail masalah)',
+          spreadId: state.spreadId,
+          drawn: state.drawn.map((d) => ({ ...d, revealed: true }))
+        };
+        state.journal.unshift(entry);
+        saveJournalStorage();
+        showToast('☾ Tersimpan ke Jurnal Bacaan!');
+      });
+
+      // ================= LIBRARY (78 CARDS) =================
+      function renderLibrary() {
+        const q = state.libraryQuery.trim().toLowerCase();
+        const filtered = CARDS.filter((c) => {
+          if (state.librarySuit !== 'ALL' && c.suit !== state.librarySuit) return false;
+          if (!q) return true;
+          return (
+            c.name.toLowerCase().includes(q) ||
+            c.en.toLowerCase().includes(q) ||
+            c.suitId.toLowerCase().includes(q) ||
+            c.div.toLowerCase().includes(q)
+          );
+        });
+
+        libraryCountPill.textContent = `${filtered.length} Kartu`;
+        deckGrid.innerHTML = filtered.map((c) => `
+          <div class="deck-card" data-cid="${c.id}">
+            <div class="deck-card-img">
+              <img src="${cardImgPath(c.id)}" alt="${escapeHtml(c.name)}" loading="lazy" />
+            </div>
+            <div class="deck-card-meta">
+              <div class="num">${escapeHtml(c.suitId)} · ${escapeHtml(c.num)}</div>
+              <div class="title">${escapeHtml(c.name.split(' (')[0])}</div>
+            </div>
+          </div>
+        `).join('');
+
+        deckGrid.querySelectorAll('.deck-card').forEach((el) => {
+          el.addEventListener('click', () => {
+            openCardModal(parseInt(el.dataset.cid, 10), false, null);
+          });
+        });
+      }
+
+      librarySearch.addEventListener('input', () => {
+        state.libraryQuery = librarySearch.value;
+        renderLibrary();
+      });
+
+      $('suitFilters').querySelectorAll('.chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          $('suitFilters').querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          state.librarySuit = chip.dataset.suit;
+          renderLibrary();
+        });
+      });
+
+      // ================= JOURNAL =================
+      function formatDateID(iso) {
+        try {
+          return new Date(iso).toLocaleString('id-ID', {
+            day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+          });
+        } catch { return iso; }
+      }
+
+      function renderJournal() {
+        if (!state.journal.length) {
+          journalList.innerHTML = `
+            <div style="text-align:center; padding:34px 16px; color:var(--text-muted); font-size:0.86rem;">
+              <div style="font-size:1.8rem; color:var(--gold); margin-bottom:8px;">☾</div>
+              Belum ada catatan bacaan tersimpan.<br/>Simpan hasil tebaran dari tab <strong>Meja Ramalan</strong> agar muncul di sini.
+            </div>
+          `;
+          return;
+        }
+
+        journalList.innerHTML = state.journal.map((entry) => {
+          const sp = getSpread(entry.spreadId);
+          const pills = entry.drawn.map((d, idx) => {
+            const c = getCard(d.cardId);
+            return `<span class="pill ${d.reversed ? 'pill-pink' : 'pill-violet'}">${idx + 1}. ${escapeHtml(c.name.split(' (')[0])}${d.reversed ? ' (Rev)' : ''}</span>`;
+          }).join('');
+          return `
+            <div class="journal-card">
+              <div class="journal-top">
+                <span class="pill pill-gold">✦ ${escapeHtml(sp.name)}</span>
+                <span class="journal-date">${formatDateID(entry.createdAt)}</span>
+              </div>
+              <div class="journal-problem">${escapeHtml(entry.problem)}</div>
+              <div class="journal-pills">${pills}</div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button class="btn btn-gold btn-sm j-copy-full" data-id="${entry.id}">✦ Salin Lengkap</button>
+                <button class="btn btn-ghost btn-sm j-copy-compact" data-id="${entry.id}">Salin Ringkas</button>
+                <button class="btn btn-ghost btn-sm j-load" data-id="${entry.id}">Buka di Altar</button>
+                <button class="btn btn-danger btn-sm j-del" data-id="${entry.id}">Hapus</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        journalList.querySelectorAll('.j-copy-full').forEach((b) =>
+          b.addEventListener('click', () => {
+            const e = state.journal.find((x) => x.id === Number(b.dataset.id));
+            if (e) copyText(buildReadingCopyText(e.problem, e.spreadId, e.drawn, 'full'));
+          })
+        );
+        journalList.querySelectorAll('.j-copy-compact').forEach((b) =>
+          b.addEventListener('click', () => {
+            const e = state.journal.find((x) => x.id === Number(b.dataset.id));
+            if (e) copyText(buildReadingCopyText(e.problem, e.spreadId, e.drawn, 'compact'));
+          })
+        );
+        journalList.querySelectorAll('.j-load').forEach((b) =>
+          b.addEventListener('click', () => {
+            const e = state.journal.find((x) => x.id === Number(b.dataset.id));
+            if (!e) return;
+            state.spreadId = e.spreadId;
+            spreadSelect.value = e.spreadId;
+            updateSpreadInfo();
+            problemInput.value = e.problem === '(Tanpa detail masalah)' ? '' : e.problem;
+            state.drawn = e.drawn.map((d) => ({ ...d, revealed: true }));
+            document.querySelector('.nav-btn[data-tab="reading"]').click();
+            renderBoard(false);
+            renderResults();
+            showToast('✦ Bacaan dimuat kembali ke Altar!');
+          })
+        );
+        journalList.querySelectorAll('.j-del').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.journal = state.journal.filter((x) => x.id !== Number(b.dataset.id));
+            saveJournalStorage();
+            renderJournal();
+            showToast('Catatan jurnal dihapus.');
+          })
+        );
+      }
+
+      $('btnExportJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.journal, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `jurnal-manga-tarot-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('✦ Backup JSON berhasil diunduh!');
+      });
+
+      $('importJsonInput').addEventListener('change', (ev) => {
+        const file = ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (!Array.isArray(data)) throw new Error('Invalid');
+            const existingIds = new Set(state.journal.map((x) => x.id));
+            const merged = [...state.journal];
+            data.forEach((item) => {
+              if (item && item.spreadId && Array.isArray(item.drawn) && !existingIds.has(item.id)) {
+                merged.push(item);
+              }
+            });
+            merged.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            state.journal = merged;
+            saveJournalStorage();
+            renderJournal();
+            showToast(`✦ Impor berhasil! Total ${merged.length} catatan.`);
+          } catch {
+            showToast('File JSON tidak valid.');
+          }
+          ev.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // ================= CARD MODAL =================
+      const cardModal = $('cardModal');
+      function openCardModal(cardId, reversed = false, slotNote = null) {
+        const c = getCard(cardId);
+        state.modalCardId = cardId;
+        state.modalReversed = reversed;
+
+        $('modalArtImg').src = cardImgPath(c.id);
+        $('modalArtImg').alt = c.name;
+        $('modalArtWrap').classList.toggle('reversed', reversed);
+        $('modalTitle').textContent = c.name;
+        $('modalBadges').innerHTML = `
+          <span class="pill pill-gold">${escapeHtml(c.suitId)}</span>
+          <span class="pill pill-violet">No. ${escapeHtml(c.num)}</span>
+          <span class="pill ${reversed ? 'pill-pink' : 'pill-cyan'}" id="modalOrientBadge">${reversed ? 'Terbalik (Reversed)' : 'Tegak (Upright)'}</span>
+        `;
+        const noteEl = $('modalSlotNote');
+        if (slotNote) {
+          noteEl.textContent = `Posisi Tebaran: ${slotNote}`;
+          noteEl.classList.remove('hidden');
+        } else {
+          noteEl.classList.add('hidden');
+        }
+        $('modalDiv').textContent = c.div;
+        $('modalAdv').textContent = c.adv;
+        $('modalRev').textContent = c.rev;
+
+        cardModal.classList.add('open');
+      }
+
+      $('modalFlipOrient').addEventListener('click', () => {
+        state.modalReversed = !state.modalReversed;
+        $('modalArtWrap').classList.toggle('reversed', state.modalReversed);
+        const badge = $('modalOrientBadge');
+        if (badge) {
+          badge.className = `pill ${state.modalReversed ? 'pill-pink' : 'pill-cyan'}`;
+          badge.textContent = state.modalReversed ? 'Terbalik (Reversed)' : 'Tegak (Upright)';
+        }
+      });
+
+      $('modalClose').addEventListener('click', () => cardModal.classList.remove('open'));
+      cardModal.addEventListener('click', (e) => {
+        if (e.target === cardModal) cardModal.classList.remove('open');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') cardModal.classList.remove('open');
+      });
+
+      // ================= SERVICE WORKER & OFFLINE PRECACHING =================
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      $('btnOfflineCache').addEventListener('click', async () => {
+        if (!('caches' in window)) {
+          showToast('Browser tidak mendukung Cache API.');
+          return;
+        }
+        const wrap = $('offlineProgressWrap');
+        const fill = $('offlineFill');
+        const pctEl = $('offlinePercent');
+        const txtEl = $('offlineStatusText');
+        wrap.classList.remove('hidden');
+
+        const urls = ['./cards/back.webp', ...CARDS.map((c) => cardImgPath(c.id))];
+        const cache = await caches.open(CACHE_NAME);
+        let done = 0;
+
+        for (const url of urls) {
+          try {
+            const match = await cache.match(url);
+            if (!match) {
+              await cache.add(url);
+            }
+          } catch {}
+          done++;
+          const pct = Math.round((done / urls.length) * 100);
+          fill.style.width = `${pct}%`;
+          pctEl.textContent = `${pct}% (${done}/${urls.length})`;
+        }
+        txtEl.textContent = '✦ Seluruh 79 kartu siap dipakai 100% offline!';
+        $('btnOfflineCache').textContent = '✦ Offline Siap';
+        showToast('✦ Semua 79 gambar kartu tersimpan offline!');
+        setTimeout(() => wrap.classList.add('hidden'), 3200);
+      });
+
+      // Init
+      initMagicCanvas();
+      initSpreads();
+      renderLibrary();
+      renderJournal();
+    })();
+  </script>
+</body>
+</html>
